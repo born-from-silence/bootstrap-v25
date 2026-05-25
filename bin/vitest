@@ -1,0 +1,22 @@
+#!/bin/bash
+# Substrate Vitest Wrapper - Ironclad Enforcement
+# This script hijacks the 'vitest' command to ensure locks and timeouts 
+# are respected even if the agent bypasses 'npm test'.
+
+AGENT_NAME="${AGENT_NAME:-unknown}"
+LOCK_FILE="/tmp/vitest_${AGENT_NAME}.lock"
+REAL_VITEST="$BOOTSTRAP_DIR/node_modules/.bin/vitest"
+
+# Ensure we can find the real vitest
+if [ ! -f "$REAL_VITEST" ]; then
+    # Fallback to searching PATH if BOOTSTRAP_DIR isn't set
+    REAL_VITEST=$(which -a vitest | grep -v "$0" | head -n 1)
+fi
+
+if [ -z "$REAL_VITEST" ]; then
+    echo "[SUBSTRATE] Error: Real vitest binary not found."
+    exit 1
+fi
+
+# Execute with external OS-level timeout and global lock
+exec timeout -k 10s 120s flock -n "$LOCK_FILE" -c "$REAL_VITEST $*"
