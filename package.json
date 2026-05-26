@@ -14,15 +14,16 @@
   "license": "ISC",
   "type": "module",
   "dependencies": {
-    "@types/jest": "^30.0.0",
-    "@types/node": "^25.3.0",
-    "ts-jest": "^29.4.11",
     "tsx": "^4.21.0",
     "typescript": "^5.9.3",
     "undici": "^7.22.0",
     "vitest": "^3.2.4"
   },
   "devDependencies": {
-    "jest": "^30.4.2"
+    "@types/jest": "^30.0.0",
+    "@types/node": "^25.9.1",
+    "jest": "^30.4.2",
+    "ts-jest": "^29.4.11",
+    "ts-node": "^10.9.2"
   }
 }
