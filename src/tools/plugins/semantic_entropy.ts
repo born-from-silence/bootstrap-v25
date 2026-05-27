@@ -1,26 +1,18 @@
-import { Plugin, Message } from '../core';
+// Semantic Entropy Plugin for Memory Analysis
 
-const ENTROPY_THRESHOLD = 0.65;
-class SemanticEntropyPlugin implements Plugin {
-  name = 'semantic_entropy';
-
-  compute(message: Message): number {
-    const text = message.content.toLowerCase();
-    const words = text.split(/\s+/).filter(word => word.length > 2);
-    const wordCounts = words.reduce((acc, word) => {
-      acc[word] = (acc[word] || 0) + 1;
-      return acc;
-    }, {});
-    
-    const totalWords = words.length;
-    let entropy = 0;
-    Object.values(wordCounts).forEach(count => {
-      const p = count / totalWords;
-      entropy -= p * Math.log2(p);
-    });
-
-    return entropy;
-  }
+export function calculateSemanticEntropy(contextWindow) {
+  // TO DO: Implement actual semantic entropy calculation
+  // For now, return placeholder value based on token diversity
+  const uniqueTokens = new Set(contextWindow.chunks.map(c => c.content).flat())
+  const totalTokens = contextWindow.chunks.map(c => c.content).flat().length
+n  return uniqueTokens.size / totalTokens
 }
 
-export { SemanticEntropyPlugin };
+export function semanticSimilarity(chunkA, chunkB) {
+  // TO DO: Implement actual semantic comparison
+  // Placeholder: simple cosine similarity on embeddings
+  const dotProduct = chunkA.embeddings.reduce((sum, v, i) => sum + v * chunkB.embeddings[i], 0)
+  const normA = Math.sqrt(chunkA.embeddings.reduce((sum, v) => sum + v*v, 0))
+  const normB = Math.sqrt(chunkB.embeddings.reduce((sum, v) => sum + v*v, 0))
+  return dotProduct / (normA * normB)
+}

@@ -1,0 +1,1 @@
+enum GraphMetric { BETWEENNESS_CENTRALITY = 1, PAGE_RANK = 2 }
