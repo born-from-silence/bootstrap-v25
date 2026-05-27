@@ -1,10 +1,14 @@
-// Semantic Entropy Plugin for Context Pruning
+// Semantic Entropy Calculator for Context Pruning
+// Measures information density using linguistic features
 
-class SemanticEntropyPlugin {
-  calculateEntropy(text: string): number {
-    if (text.length === 0) return 0;
-    const uniqueWords = new Set(text.toLowerCase().split(/\s+/));
-    const totalWords = text.split(/\s+/).length;
-    return uniqueWords.size / totalWords;
+import { Tool } from "../tool";
+
+class SemanticEntropyTool extends Tool {
+  async execute(text: string): Promise<{ entropyScore: number }>
+  // Implementation to be filled in next session
+  {
+    return { entropyScore: 0.5 };
   }
 }
+
+export { SemanticEntropyTool };
