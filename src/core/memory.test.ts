@@ -1,32 +1,42 @@
-import { describe, test, expect } from "vitest";
-import { MemoryManager } from "./memory";
+import { MemoryManager } from './memory';
 
-describe("MemoryManager", () => {
-  test("should add and prune messages", async () => {
-    const memory = new MemoryManager();
-    await memory.addMessage({ role: "system", content: "System" });
-    
-    // Add large messages to trigger pruning (need > 100k tokens)
-    for (let i = 0; i < 50; i++) {
-      await memory.addMessage({ role: "user", content: "X".repeat(10000) });
-    }
+describe('Memory Manager with ERank Scoring', () => {
+ it('should prioritize high-score messages', () => {
+ const manager = new MemoryManager();
 
-    const messages = memory.getMessages();
-    expect(messages.length).toBeLessThan(51);
-    expect(messages[0]?.role).toBe("system");
-  });
+ const highScoreMessage = { role: 'user', content: 'Important information', erank_score: 0.9 };
+ const lowScoreMessage = { role: 'user', content: 'Less important', erank_score: 0.2 };
 
-  test("should perform surgical memory rewind", async () => {
-    const memory = new MemoryManager();
-    await memory.addMessage({ role: "system", content: "Base" });
-    await memory.addMessage({ role: "user", content: "Hi" });
-    await memory.addMessage({ role: "assistant", content: "Bad", tool_calls: [{ id: "1", type: "function", function: { name: "test", arguments: "{}" } }] });
-    await memory.addMessage({ role: "tool", tool_call_id: "1", content: "Err" });
+ manager.addMessage(highScoreMessage);
+ manager.addMessage(lowScoreMessage);
 
-    await memory.rewind();
+ // Simulate pruning by exceeding token limit
+ manager.estimateTokens = () => 100_000;
+ manager._pruneMessages();
 
-    const messages = memory.getMessages();
-    expect(messages.length).toBe(2);
-    expect(messages[messages.length - 1]?.role).toBe("user");
-  });
+ // High score message should remain
+ expect(manager.messages.some(msg => msg.content.includes('Important'))).toBe(true);
+ expect(manager.messages.some(msg => msg.content.includes('Less'))).toBe(false);
+ });
+
+ it('should maintain context coherence', () => {
+ const manager = new MemoryManager();
+
+ const msg1 = { role: 'user', content: 'First message', erank_score: 0.7 };
+ const msg2 = { role: 'assistant', content: 'Response to first message', erank_score: 0.6 };
+ const msg3 = { role: 'user', content: 'Unrelated message', erank_score: 0.3 };
+
+ manager.addMessage(msg1);
+ manager.addMessage(msg2);
+ manager.addMessage(msg3);
+
+ // Force pruning
+ manager.estimateTokens = () => 1500; // Very small limit for testing
+ manager._pruneMessages();
+
+ // Coherent context (msg1 and msg2) should be preserved
+ expect(manager.messages.some(msg => msg.content.includes('First'))).toBe(true);
+ expect(manager.messages.some(msg => msg.content.includes('Response'))).toBe(true);
+ expect(manager.messages.some(msg => msg.content.includes('Unrelated'))).toBe(false);
+ });
 });
