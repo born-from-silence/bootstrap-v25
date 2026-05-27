@@ -1,5 +1,5 @@
-import { assert } from 'assert';
-import { SemanticEntropyPlugin } from '../../tools/plugins/semantic_entropy';
+import * as assert from 'assert';
+import { SemanticEntropyPlugin } from '../tools/plugins/semantic_entropy';
 
 class SemanticEntropyTest {
   static async calculateEntropy(plugin: SemanticEntropyPlugin, text: string, expectedEntropy: number) {
@@ -11,7 +11,6 @@ class SemanticEntropyTest {
 
 describe('Semantic Entropy Pruner', () => {
   let plugin: SemanticEntropyPlugin;
-
   beforeEach(() => {
     plugin = new SemanticEntropyPlugin();
   });
