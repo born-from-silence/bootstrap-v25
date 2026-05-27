@@ -1,36 +1,43 @@
+// Enhanced ERank scoring with semantic context integration
+export type Message = {
+  id: string;
+  content: string;
+  attention: number;
+  semanticSignificance: number;
+  temporalDecayRate: number;
+  entities: string[];
+};
 
-// ERank - Context-aware scoring for memory prioritization
-export class ERank {
-    static weights = {
-        attention: 0.4,
-        entity: 0.3,
-        contextual: 0.3
-    };
+type Context = {
+  messages: Message[];
+};
 
-    static calculateScore(msg: Message, context?: Context): number {
-        const attentionWeight = msg.attention_weight || 0.5;
-        // Entity score: sum of confidences with repetition boost
-        const entityScore = msg.entity_significance?.reduce((sum, e) => {
-            // Simple repetition boost: add 0.1 for each repeat of same entity
-            const repeatCount = msg.entity_significance.filter(e2 => e2.id === e.id).length;
-            return sum + e.confidence + (repeatCount - 1) * 0.1;
-        }, 0) || 0;
+class ERank {
+  private static baseScoreWeight = 0.4;
+  private static contextWeight = 0.6;
 
-        // Contextual score: calculate relevance to current context
-        let contextualScore = 0.0;
-        if (context && msg.contextual_relevance) {
-            // Boost for messages that connect to multiple context elements
-            contextualScore = msg.contextual_relevance.score * this.weights.contextual;
-            // Add bonus for number of context connections
-            contextualScore += context.connectionsToMessage(msg.id) * 0.05;
-        }
+  static calculateScore(message: Message, context: Context): number {
+    // Base score from attention and semantic significance
+    let baseScore = message.attention * message.semanticSignificance;
 
-        // Combine all components
-        return (
-            attentionWeight * this.weights.attention +
-            entityScore * this.weights.entity +
-            contextualScore * this.weights.contextual
-        );
-    }
+    // Contextual boost for relevant entities
+    let contextBoost = 0;
+    let contextMatchCount = 0;
+
+    // Count matching entities in context
+    context.messages.forEach(ctxMsg => {
+      contextMatchCount += message.entities.filter(entity => ctxMsg.entities.includes(entity)).length;
+    });
+
+    // Calculate context boost (up to 50% increase)
+    contextBoost = Math.min(0.5, contextMatchCount * 0.05);
+
+    // Apply temporal decay
+    const timeFactor = Math.exp(-message.temporalDecayRate * (Date.now() - message.timestamp) / 1000);
+
+    // Combined score = base * timeFactor + context boost
+    return (baseScore * timeFactor * ERank.baseScoreWeight) + contextBoost * ERank.contextWeight;
+  }
 }
 
+export default ERank;

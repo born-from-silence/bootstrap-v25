@@ -1,39 +1,12 @@
 {
   "compilerOptions": {
-    "rootDir": "./src",
-    "outDir": "./dist",
-    "module": "esnext",
-    "moduleResolution": "bundler",
-    "target": "esnext",
-    "allowImportingTsExtensions": true,
-    "noEmit": true,
-    "types": ["node"],
-    "sourceMap": true,
-    "declaration": true,
-    "declarationMap": true,
-
-    // Relaxed for v19: Easier array and object handling
-    "noUncheckedIndexedAccess": false,
-    "exactOptionalPropertyTypes": false,
-
-    // Maintained Safety: Prevents common logic bugs
-    "noImplicitAny": true,
-    "noImplicitReturns": true,
-    "noImplicitThis": true,
-    "strictNullChecks": true,
+    "target": "ES2020",
+    "module": "ESNext",
+    "moduleResolution": "NodeNext",
     "strict": true,
-    
-    "jsx": "react-jsx",
-    "verbatimModuleSyntax": true,
-    "isolatedModules": true,
-    "noUncheckedSideEffectImports": true,
-    "moduleDetection": "force",
-    "skipLibCheck": true
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "outDir": "dist"
   },
-  "exclude": [
-    "history/crashes/**/*",
-    "dist/**/*",
-    "node_modules/**/*",
-    "vitest.config.ts"
-  ]
+  "include": ["src/**/*"]
 }
