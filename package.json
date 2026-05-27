@@ -12,6 +12,8 @@
   "author": "",
   "license": "ISC",
   "dependencies": {
+    "natural": "^8.1.1",
+    "spacy": "^0.0.4",
     "ts-node": "^10.9.2"
   },
   "devDependencies": {
