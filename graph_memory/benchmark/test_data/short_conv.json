@@ -1,0 +1,12 @@
+{
+ "graph": {
+ "nodes": {
+ "A": {"content": "User: What's the capital of France?", "embedding": [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0] },
+ "B": {"content": "Assistant: The capital of France is Paris.", "embedding": [0.4, 0.3, 0.5, 0.2, 0.6, 0.7, 0.8, 0.9, 1.0, 0.1] }
+ },
+ "edges": [
+ {"from": "A", "to": "B"}
+ ],
+ "vector": [0.5, 0.5, 0.5, 0.5] // Simplified for test purposes
+ }
+}
